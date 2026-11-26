@@ -1,0 +1,194 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isClubAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'hectormiguel1316@gmail.com'
+          || (
+            exists(/databases/$(database)/documents/administradores/$(request.auth.token.email))
+            && get(/databases/$(database)/documents/administradores/$(request.auth.token.email)).data.activo == true
+          )
+        );
+    }
+
+    function isClubStaff() {
+      return isClubAdmin()
+        || (
+          request.auth != null
+          && exists(/databases/$(database)/documents/empleados_staff/$(request.auth.token.email))
+          && get(/databases/$(database)/documents/empleados_staff/$(request.auth.token.email)).data.activo == true
+        );
+    }
+
+    function validBooking(data) {
+      return data.keys().hasAll(['fecha', 'cancha', 'horaInicio', 'horaFin', 'estado'])
+        && data.keys().hasOnly(['fecha', 'cancha', 'horaInicio', 'horaFin', 'estado'])
+        && data.fecha is string
+        && data.fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.cancha is string && data.cancha.size() >= 2 && data.cancha.size() <= 40
+        && data.estado == 'confirmada'
+        && (
+          (data.horaInicio == '07:30' && data.horaFin == '09:00')
+          || (data.horaInicio == '09:00' && data.horaFin == '10:30')
+          || (data.horaInicio == '10:30' && data.horaFin == '12:00')
+          || (data.horaInicio == '12:00' && data.horaFin == '13:30')
+          || (data.horaInicio == '13:30' && data.horaFin == '15:00')
+          || (data.horaInicio == '15:00' && data.horaFin == '16:30')
+          || (data.horaInicio == '16:30' && data.horaFin == '18:00')
+          || (data.horaInicio == '18:00' && data.horaFin == '19:30')
+          || (data.horaInicio == '19:30' && data.horaFin == '21:00')
+          || (data.horaInicio == '21:00' && data.horaFin == '22:30')
+        );
+    }
+
+    function validContact(contactId) {
+      let bookingPath = /databases/$(database)/documents/reservas_padel/$(contactId);
+      let booking = getAfter(bookingPath).data;
+      return request.resource.data.keys().hasAll([
+          'fecha', 'cancha', 'horaInicio', 'horaFin', 'cliente', 'telefono', 'creadoEn'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'fecha', 'cancha', 'horaInicio', 'horaFin', 'cliente', 'telefono', 'creadoEn'
+        ])
+        && request.resource.data.cliente is string
+        && request.resource.data.cliente.size() >= 2
+        && request.resource.data.cliente.size() <= 100
+        && request.resource.data.telefono is string
+        && request.resource.data.telefono.size() >= 7
+        && request.resource.data.telefono.size() <= 30
+        && request.resource.data.creadoEn == request.time
+        && existsAfter(bookingPath)
+        && booking.fecha == request.resource.data.fecha
+        && booking.cancha == request.resource.data.cancha
+        && booking.horaInicio == request.resource.data.horaInicio
+        && booking.horaFin == request.resource.data.horaFin;
+    }
+
+    function hasContactAfter(bookingId, booking) {
+      let contactPath = /databases/$(database)/documents/reservas_padel_contactos/$(bookingId);
+      let contact = getAfter(contactPath).data;
+      return existsAfter(contactPath)
+        && contact.fecha == booking.fecha
+        && contact.cancha == booking.cancha
+        && contact.horaInicio == booking.horaInicio
+        && contact.horaFin == booking.horaFin;
+    }
+
+    function validPublicSignup(data, signupId) {
+      return signupId.matches('^[a-f0-9]{64}$')
+        && data.keys().hasAll([
+          'pareja', 'localidad', 'telefono', 'categoria',
+          'diasDisponibles', 'horaDesde', 'horaHasta', 'creado'
+        ])
+        && data.keys().hasOnly([
+          'pareja', 'localidad', 'telefono', 'categoria',
+          'diasDisponibles', 'horaDesde', 'horaHasta', 'creado'
+        ])
+        && data.pareja is string && data.pareja.size() >= 2 && data.pareja.size() <= 100
+        && data.localidad is string && data.localidad.size() <= 80
+        && data.telefono is string && data.telefono.size() >= 7 && data.telefono.size() <= 30
+        && data.categoria is string && data.categoria.size() <= 60
+        && data.diasDisponibles is string && data.diasDisponibles.size() <= 100
+        && data.horaDesde is string && data.horaDesde.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.horaHasta is string && data.horaHasta.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && data.creado is string;
+    }
+
+    function isPublicTournament(tournamentId) {
+      let tournamentPath = /databases/$(database)/documents/torneos_pro/$(tournamentId);
+      let tournament = get(tournamentPath).data;
+      return exists(tournamentPath)
+        && tournament.publico == true
+        && !tournament.keys().hasAny(['inscriptos']);
+    }
+
+    match /reservas_padel/{bookingId} {
+      allow get, list: if true;
+      allow create: if validBooking(request.resource.data)
+        && hasContactAfter(bookingId, request.resource.data);
+      allow update, delete: if isClubStaff();
+    }
+
+    match /reservas_padel_contactos/{bookingId} {
+      allow get, list: if isClubStaff();
+      allow create: if validContact(bookingId);
+      allow update, delete: if isClubStaff();
+    }
+
+    // Employee PINs and register shifts are private operational data.
+    match /empleados_staff/{employeeId} {
+      allow get, list: if isClubStaff();
+      allow create, update, delete: if isClubAdmin();
+    }
+
+    match /categorias_padel/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isClubStaff();
+    }
+
+    match /administradores/{adminId} {
+      allow get, list: if isClubAdmin();
+      allow create, update, delete: if isClubAdmin();
+    }
+
+    match /configuracion_club/{configId} {
+      allow get, list: if true;
+      allow create, update, delete: if isClubAdmin();
+    }
+
+    match /caja_estado/{stateId} {
+      allow get, list, create, update, delete: if isClubStaff();
+    }
+
+    match /caja_turnos/{shiftId} {
+      allow get, list, create, update, delete: if isClubStaff();
+    }
+
+    match /productos_buffet/{productId} {
+      allow get, list, create, update, delete: if isClubStaff();
+    }
+
+    match /categorias_buffet/{categoryId} {
+      allow get, list, create, update, delete: if isClubStaff();
+    }
+
+    match /cuentas_buffet/{accountId} {
+      allow get, list, create, update, delete: if isClubStaff();
+    }
+
+    match /jugadores/{jugadorId} {
+      allow get: if request.auth != null && (request.auth.uid == jugadorId || isClubStaff());
+      allow list: if isClubStaff();
+      allow create, update: if request.auth != null && (request.auth.uid == jugadorId || isClubStaff())
+        && request.resource.data.keys().hasAll(['nombre', 'email', 'telefono', 'ciudad', 'categoria'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() >= 2
+        && request.resource.data.email is string
+        && request.resource.data.telefono is string && request.resource.data.telefono.size() >= 7
+        && request.resource.data.ciudad is string
+        && request.resource.data.categoria is string;
+      allow delete: if isClubStaff();
+    }
+
+    match /torneos_pro/{tournamentId} {
+      // Public tournament queries include only new, explicitly published documents.
+      allow get, list: if isClubStaff()
+        || (resource.data.publico == true && !resource.data.keys().hasAny(['inscriptos']));
+      allow create, update, delete: if isClubStaff();
+
+      match /inscriptos/{signupId} {
+        allow get, list: if isClubStaff();
+        allow create: if exists(/databases/$(database)/documents/torneos_pro/$(tournamentId))
+          && (isClubStaff() || (isPublicTournament(tournamentId)
+            && validPublicSignup(request.resource.data, signupId)));
+        allow update, delete: if isClubStaff();
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

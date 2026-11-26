@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMT Pro - Pádel, Reservas y Torneos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Tailwind Theme Setup -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#070b14',
+                            card: '#111c30',
+                            cardHover: '#1a2744',
+                            border: '#1e293b',
+                            yellow: '#f59e0b',
+                            yellowLight: '#fbbf24',
+                            accent: '#38bdf8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="./src/styles/app.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Header / Barra Superior con Glassmorphism -->
+    <header class="glass-panel border-b border-slate-800/80 py-3.5 px-4 sticky top-0 z-50 shadow-xl shadow-slate-950/40 no-print">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-start space-x-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-start space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-200 flex items-center justify-center shadow-lg shadow-amber-500/25 text-slate-950 font-black text-lg shrink-0 mt-0.5">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <h1 id="headerClubNombre" class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+                            GMT <span class="text-amber-400">Pro</span>
+                        </h1>
+                        <p id="headerClubSubtitulo" class="text-[11px] text-slate-400 font-medium">Pádel • Reservas y Torneos • Grupo Miguel Tech</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación Principal -->
+            <div class="flex items-center space-x-1.5 bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800/80 w-full sm:w-auto justify-center shadow-inner flex-wrap gap-y-2" id="mainTabsContainer">
+                <button onclick="switchTab('reservas')" id="tabReservasBtn" class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 bg-amber-500 text-slate-950 shadow-md shadow-amber-500/25 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-regular fa-calendar-days"></i> Reservas De Turnos
+                </button>
+                <button onclick="switchTab('torneosCliente')" id="tabTorneosClienteBtn" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-800/60 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-trophy text-amber-400"></i> Torneos e Inscribirse
+                </button>
+                <button onclick="solicitarAccesoPanelStaff()" id="tabInternoBtn" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-800/60 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-shield-halved text-emerald-400"></i> Panel Staff / Admin
+                </button>
+
+                <!-- Contenedor Auth Jugador / Staff -->
+                <div id="googleAuthContainer" class="inline-flex">
+                    <button type="button" onclick="iniciarSesionGoogleJugador()" id="googleLoginBtn" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs px-3.5 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow-sm cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.17 21.36 7.23 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.18C.43 8.12 0 9.83 0 12s.43 3.88 1.18 5.4l4.09-3.16z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.23 0 3.17 2.64 1.18 6.6l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                        </svg>
+                        <span id="googleBtnText" class="text-slate-700">Ingresar con Google</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container (Dinámico: Max-w-6xl o Pantalla Completa W-full para Staff) -->
+    <main id="mainContentContainer" class="max-w-6xl mx-auto px-4 py-6 w-full flex-grow space-y-6 transition-all duration-300">
+        
+        <!-- SECCIÓN 1: GRILLA DE RESERVAS -->
+        <div id="sectionReservas" class="space-y-6">
+            
+            <!-- AGENTE DE IA -->
+            <div class="glass-panel border-2 border-amber-500/50 rounded-3xl p-6 shadow-2xl relative overflow-hidden space-y-4 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/20">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800/80 pb-4 relative z-10">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-200 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/30 animate-pulse">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-base sm:text-lg font-black text-white tracking-tight">GMT asistente IA</h3>
+                                <span id="aiAssistantStatus" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En línea • Modo Spark
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300 font-medium">Reservá turnos e inscribite a torneos 100% con botones interactivos y datos en tiempo real.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="aiReservasMessages" class="bg-slate-950/90 rounded-2xl p-4 sm:p-5 space-y-3.5 max-h-80 overflow-y-auto text-xs border border-slate-800/80 relative z-10 shadow-inner">
+                    <div class="flex justify-start">
+                        <div class="bg-slate-900 text-slate-100 text-xs px-4 py-3 rounded-2xl rounded-tl-sm border border-slate-800 shadow-lg max-w-[85%] leading-relaxed space-y-3">
+                            <p class="font-medium">¡Hola! Soy tu asistente personal de <strong>GMT Pro</strong> (Grupo Miguel Tech) 🎾✨. ¿En qué te puedo colaborar hoy?</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                <button onclick="iniciarReservaPorChat()" class="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold px-3.5 py-2.5 rounded-xl transition shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-calendar-check"></i> Reservar Cancha
+                                </button>
+                                <button onclick="iniciarInscripcionTorneoPorChat()" class="bg-gradient-to-r from-sky-600 to-sky-500 hover:from-sky-500 hover:to-sky-400 text-white font-extrabold px-3.5 py-2.5 rounded-xl transition shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-trophy"></i> Inscribirme a Torneo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 relative z-10">
+                    <input type="text" id="aiReservasInput" onkeypress="if(event.key === 'Enter') enviarMensajeIAReservas()" placeholder="Escribe aquí tu consulta o selecciona una opción..." class="flex-1 bg-slate-950/90 border border-slate-800 rounded-2xl px-4 py-3 text-xs text-white focus:outline-none focus:border-amber-500 shadow-inner">
+                    <button onclick="enviarMensajeIAReservas()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-3 rounded-2xl text-xs transition cursor-pointer shadow-lg shadow-amber-500/25 flex items-center gap-2 shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass-panel border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+                <div class="space-y-0.5">
+                    <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-amber-400"></i> Reservas de Pádel (07:30 a 22:30)
+                    </h3>
+                    <p class="text-xs text-slate-400" id="duracionSubtituloInfo">Pádel • turnos de 1h 30m • 2 canchas</p>
+                </div>
+                <div class="flex items-center space-x-2 bg-slate-950/90 px-3.5 py-2.5 rounded-2xl border border-slate-800 shadow-inner">
+                    <i class="fa-regular fa-calendar text-amber-400 text-sm"></i>
+                    <input type="date" id="selectedDate" onchange="loadBookingsForDate(this.value)" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer w-full text-xs sm:text-sm">
+                </div>
+            </div>
+
+            <div class="glass-panel border border-slate-800 p-4 sm:p-5 rounded-3xl shadow-xl">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-medal text-amber-400"></i>
+                    <div>
+                        <p class="text-xs font-bold text-white">Disciplina: Pádel</p>
+                        <p class="text-[11px] text-slate-400">Seleccioná una de las dos canchas y un horario disponible.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-3" id="slotsContainer"></div>
+        </div>
+
+        <!-- SECCIÓN 2: TORNEOS ABIERTOS E INSCRIPCIÓN (VISTA CLIENTE) -->
+        <div id="sectionTorneosCliente" class="hidden space-y-6">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-amber-500/20 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800/80 pb-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl shadow-inner">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Torneos Abiertos • Cartelera & Inscripción</h2>
+                            <p class="text-xs text-slate-400">Mirá el flyer oficial, zonas, enfrentamientos y horarios de partidos por categoría (Damas y Caballeros).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-list text-amber-400"></i> Torneos Disponibles
+                        </h3>
+                        <div id="listaTorneosClienteContainer" class="space-y-3">
+                            <p class="text-slate-500 text-xs text-center py-6 italic">Cargando torneos abiertos...</p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-slate-950/60 p-6 rounded-2xl border border-slate-800 space-y-5" id="clienteTorneoDetalleCard">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                <div class="space-y-0.5">
+                                    <span id="badgeModalidadCliente" class="text-[10px] bg-amber-500/10 text-amber-400 font-bold px-3 py-1 rounded-full border border-amber-500/20">Selecciona un torneo</span>
+                                    <h3 id="nombreTorneoClienteSeleccionado" class="text-base sm:text-lg font-bold text-white mt-1">Ningún torneo seleccionado</h3>
+                                    <p id="fechaTorneoClienteSeleccionado" class="text-xs text-sky-400 mt-0.5"></p>
+                                </div>
+                                <button onclick="openInscripcionClienteModal()" id="btnInscribirseCliente" disabled class="bg-slate-800 text-slate-500 cursor-not-allowed font-bold text-xs px-5 py-3 rounded-2xl transition flex items-center gap-2">
+                                    <i class="fa-solid fa-user-plus"></i> Inscribirme con Horarios
+                                </button>
+                            </div>
+
+                            <div id="flyerClienteContainer" class="hidden glass-panel p-3 rounded-2xl border border-slate-800 text-center space-y-2">
+                                <p class="text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5"><i class="fa-solid fa-image text-amber-400"></i> Flyer Oficial del Torneo</p>
+                                <img id="flyerClienteImg" src="" alt="Flyer del Torneo" class="max-h-72 mx-auto rounded-xl object-contain border border-slate-700 shadow-lg">
+                            </div>
+
+                            <!-- FILTRO DE CATEGORÍA (DAMAS Y CABALLEROS) -->
+                            <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800 flex items-center gap-3">
+                                <label class="text-xs font-bold text-amber-400 flex items-center gap-1.5 shrink-0">
+                                    <i class="fa-solid fa-filter"></i> Filtrar Categoría:
+                                </label>
+                                <select id="filtroCategoriaCliente" onchange="aplicarFiltroCategoriaCliente(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer">
+                                    <option value="TODAS">Todas las categorías (Damas y Caballeros)</option>
+                                    <option value="Caballeros">--- CABALLEROS ---</option>
+                                    <option value="1era Caballeros">1era Caballeros</option>
+                                    <option value="2da Caballeros">2da Caballeros</option>
+                                    <option value="3era Caballeros">3era Caballeros</option>
+                                    <option value="4ta Caballeros">4ta Caballeros</option>
+                                    <option value="5ta Caballeros">5ta Caballeros / Principiante</option>
+                                    <option value="Damas">--- DAMAS ---</option>
+                                    <option value="3era Damas">3era Damas</option>
+                                    <option value="4ta Damas">4ta Damas</option>
+                                    <option value="5ta Damas">5ta Damas / Principiante</option>
+                                    <option value="6ta Damas">6ta Damas</option>
+                                </select>
+                            </div>
+
+                            <!-- ZONAS Y ENFRENTAMIENTOS CON HORARIOS (SIN LA LISTA INTERNA DE PAREJAS) -->
+                            <div class="grid grid-cols-1 gap-4 border-t border-slate-800 pt-4">
+                                <div class="space-y-2">
+                                    <h4 class="text-xs font-bold text-amber-400 flex items-center gap-2"><i class="fa-solid fa-users-rectangle"></i> Zonas de la Fase de Grupos (Enfrentamientos y Horarios)</h4>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="listaZonasClienteBody">
+                                        <p class="text-slate-500 text-xs text-center py-4 italic sm:col-span-2">Seleccioná un torneo para ver las zonas.</p>
+                                    </div>
+                                </div>
+                                <div class="space-y-2 pt-2">
+                                    <h4 class="text-xs font-bold text-sky-400 flex items-center gap-2"><i class="fa-solid fa-trophy"></i> Cronograma General y Playoff Domingo</h4>
+                                    <div class="max-h-64 overflow-y-auto space-y-2" id="listaCronogramaClienteBody">
+                                        <p class="text-slate-500 text-xs text-center py-6 italic">Sin cronograma asignado aún.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: PANEL INTERNO / ADMIN (STAFF) - PANTALLA COMPLETA -->
+        <div id="sectionKiosco" class="hidden space-y-5 w-full">
+            
+            <!-- Estado de Caja -->
+            <div class="glass-panel border border-slate-800 rounded-3xl p-5 shadow-xl flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div id="staffStatusIcon" class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl shrink-0 shadow-inner">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-white" id="staffSessionWelcome">Caja Cerrada / Sin Turno Activo</p>
+                        <p class="text-[11px] text-slate-400" id="staffSessionSub">Utilice los botones de apertura o cierre de caja según corresponda.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button onclick="solicitarPinAperturaCaja()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-4 py-3 rounded-2xl transition shadow-lg shadow-emerald-600/20 cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock-open"></i> Apertura de Caja
+                    </button>
+                    <button onclick="solicitarPinCierreCaja()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-4 py-3 rounded-2xl transition shadow-lg shadow-amber-600/20 cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Cierre de Caja
+                    </button>
+                    <button onclick="cerrarSesionStaffExpliciita()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs px-3 py-3 rounded-2xl transition cursor-pointer flex items-center gap-1.5" title="Salir">
+                        <i class="fa-solid fa-right-from-bracket"></i> Salir
+                    </button>
+                </div>
+            </div>
+
+            <!-- ÁREA PRINCIPAL DEL STAFF (OPTIMIZADA PANTALLA COMPLETA) -->
+            <div id="staffContentArea" class="space-y-6 transition-all duration-300">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div id="kioscoCatalogAndAccountsArea" class="md:col-span-1 space-y-4 opacity-50 pointer-events-none transition-all">
+                        <div class="glass-panel border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-boxes-stacked text-amber-400"></i> Catálogo Buffet
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="btnToggleCatalogoBuffet" onclick="toggleCatalogoBuffet()" aria-expanded="false" aria-controls="catalogoBuffetContenido" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-chevron-down" id="iconToggleCatalogoBuffet"></i><span id="textoToggleCatalogoBuffet">Mostrar catálogo</span>
+                                    </button>
+                                    <button onclick="openNewCategoryModal()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-md flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-folder-plus"></i> Nueva Categoría
+                                    </button>
+                                    <button onclick="openNewProductModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition shadow-md flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-plus"></i> Nuevo Producto
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="catalogoBuffetContenido" class="hidden space-y-4 pt-4">
+                                <div class="space-y-4" id="productCatalogAccordionContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="kioscoOpenAccountsArea" class="md:col-span-1 space-y-4 opacity-50 pointer-events-none transition-all">
+                        <div class="glass-panel border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl min-h-[320px]">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-users-rectangle text-emerald-400"></i> Cuentas / Mesas
+                                </h3>
+                                <button onclick="abrirModalNuevaCuentaLocal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-md cursor-pointer flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Abrir Cuenta
+                                </button>
+                            </div>
+                            <div class="space-y-3 max-h-[520px] overflow-y-auto pr-1" id="openAccountsList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BANNER AL FONDO DE LA PANTALLA STAFF -->
+                <div class="glass-panel border border-slate-800 rounded-3xl p-5 shadow-xl flex flex-col lg:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-white">Panel de Administración General</h4>
+                            <p class="text-[11px] text-slate-400">Torneos, padrón de jugadores, empleados y configuración del club.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
+                        
+                        <!-- BOTÓN MAESTRO 1: TORNEOS / PADRÓN / CATEGORÍAS -->
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="toggleMenuStaffTorneos(event)" id="btnMenuStaffTorneos" class="bg-gradient-to-r from-sky-600 via-indigo-600 to-indigo-700 hover:from-sky-500 hover:to-indigo-600 text-white font-bold text-xs px-4 py-3 rounded-2xl transition cursor-pointer shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-amber-400"></i>
+                                <span>Torneos/Padrón/Categorías</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] ml-1 transition-transform duration-200" id="arrowMenuStaffTorneos"></i>
+                            </button>
+                            
+                            <div id="dropdownMenuStaffTorneos" class="hidden absolute right-0 bottom-full mb-2 w-72 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-2 shadow-2xl z-50 space-y-1">
+                                <!-- Crear Torneo y Sorteo -->
+                                <button type="button" onclick="abrirModalCrearTorneo(); cerrarMenusStaff();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/90 text-white transition flex items-center gap-3 cursor-pointer group">
+                                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center text-xs group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-trophy"></i>
+                                    </div>
+                                    <div>
+                                        <span class="block text-xs font-bold text-white">Crear Torneo y Sorteo</span>
+                                        <span class="block text-[10px] text-slate-400">Zonas, parejas y cronograma</span>
+                                    </div>
+                                </button>
+                                
+                                <!-- Padrón de Jugadores -->
+                                <button type="button" onclick="abrirModalAdminJugadores(); cerrarMenusStaff();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/90 text-white transition flex items-center gap-3 cursor-pointer group">
+                                    <div class="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center text-xs group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-users"></i>
+                                    </div>
+                                    <div>
+                                        <span class="block text-xs font-bold text-white">Padrón de Jugadores</span>
+                                        <span class="block text-[10px] text-slate-400">Base de datos y WhatsApp</span>
+                                    </div>
+                                </button>
+                                
+                                <!-- Categorías de Pádel -->
+                                <button type="button" onclick="abrirModalAdminCategorias(); cerrarMenusStaff();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/90 text-white transition flex items-center gap-3 cursor-pointer group">
+                                    <div class="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-tags"></i>
+                                    </div>
+                                    <div>
+                                        <span class="block text-xs font-bold text-white">Categorías de Pádel</span>
+                                        <span class="block text-[10px] text-slate-400">Configurar categorías activas</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- BOTÓN MAESTRO 2: CONFIGURACIONES DEL CLUB / STAFF -->
+                        <div class="relative inline-block text-left">
+                            <button type="button" onclick="toggleMenuStaffConfig(event)" id="btnMenuStaffConfig" class="bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl transition cursor-pointer shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-slate-950"></i>
+                                <span>Configuraciones del Club/Staff</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] ml-1 transition-transform duration-200" id="arrowMenuStaffConfig"></i>
+                            </button>
+                            
+                            <div id="dropdownMenuStaffConfig" class="hidden absolute right-0 bottom-full mb-2 w-72 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-2 shadow-2xl z-50 space-y-1">
+                                <!-- Configuración del Club -->
+                                <button type="button" id="itemMenuConfigClub" onclick="abrirModalConfiguracionClub(); cerrarMenusStaff();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/90 text-white transition flex items-center gap-3 cursor-pointer group">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center text-xs group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-gears"></i>
+                                    </div>
+                                    <div>
+                                        <span class="block text-xs font-bold text-white flex items-center gap-1.5">
+                                            Configuración del Club <i class="fa-solid fa-crown text-[9px] text-amber-400"></i>
+                                        </span>
+                                        <span class="block text-[10px] text-slate-400">Nombre, canchas y administradores</span>
+                                    </div>
+                                </button>
+                                
+                                <!-- Historial -->
+                                <button type="button" onclick="abrirModalHistorialVentas(); cerrarMenusStaff();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/90 text-white transition flex items-center gap-3 cursor-pointer group">
+                                    <div class="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center text-xs group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                    </div>
+                                    <div>
+                                        <span class="block text-xs font-bold text-white">Historial</span>
+                                        <span class="block text-[10px] text-slate-400">Ventas, turnos y arqueos</span>
+                                    </div>
+                                </button>
+                                
+                                <!-- Gestión Personal -->
+                                <button type="button" id="itemMenuGestionPersonal" onclick="abrirModalAdminEmpleados(); cerrarMenusStaff();" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-800/90 text-white transition flex items-center gap-3 cursor-pointer group">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-users-gear"></i>
+                                    </div>
+                                    <div>
+                                        <span class="block text-xs font-bold text-white flex items-center gap-1.5">
+                                            Gestión Personal <i class="fa-solid fa-shield-halved text-[9px] text-emerald-400"></i>
+                                        </span>
+                                        <span class="block text-[10px] text-slate-400">Alta y baja de empleados</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER CON DATOS DE GRUPO MIGUEL TECH -->
+    <footer class="glass-panel border-t border-slate-800/80 py-6 px-4 mt-12 text-center text-xs text-slate-400 space-y-2 no-print">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-white">Grupo Miguel Tech (GMT)</span>
+                <span class="text-slate-600">|</span>
+                <span>Portal Multideporte & Torneos</span>
+            </div>
+            <div class="flex items-center gap-4 flex-wrap justify-center">
+                <a href="mailto:grupomiguel.dev@gmail.com" class="hover:text-amber-400 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-envelope text-amber-400"></i> grupomiguel.dev@gmail.com
+                </a>
+                <a href="https://instagram.com/grupomigueltech" target="_blank" class="hover:text-amber-400 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-instagram text-amber-400"></i> @grupomigueltech
+                </a>
+                <a href="https://wa.me/542474476846" target="_blank" class="hover:text-emerald-400 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp text-emerald-400"></i> +54 2474 476846
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL PRINCIPAL: CREAR TORNEO Y SORTEO (ORGANIZADO EN 4 PESTAÑAS) -->
+    <div id="modalCrearTorneo" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-sky-500/40 rounded-2xl md:rounded-3xl max-w-[1500px] w-full p-2.5 md:p-4 shadow-2xl relative space-y-3 max-h-[98vh] overflow-y-auto">
+            <button onclick="cerrarModalCrearTorneo()" class="absolute top-3 right-3 text-slate-400 hover:text-white cursor-pointer w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="text-center space-y-0.5">
+                <div class="w-8 h-8 bg-sky-500/10 border border-sky-500/30 rounded-xl flex items-center justify-center mx-auto text-sky-400 text-sm shadow-inner">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h3 class="text-sm font-bold text-white">Panel de Gestión y Sorteo de Torneos GMT Pro</h3>
+                <p class="text-[10px] text-slate-400">Administra cada fase con los botones organizados abajo.</p>
+            </div>
+
+            <!-- SELECTOR DE TORNEO ACTIVO PARA ADMINISTRAR -->
+            <div class="bg-slate-950/80 p-2.5 rounded-xl md:rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-center gap-2">
+                <label class="text-[11px] font-bold text-amber-400 shrink-0">Torneo Seleccionado:</label>
+                <select id="selectTorneoAdminStaff" onchange="cargarTorneoSeleccionadoParaStaff(this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px] text-white focus:outline-none focus:border-sky-500 cursor-pointer font-bold">
+                    <option value="">-- Seleccionar Torneo o Crear Nuevo --</option>
+                </select>
+            </div>
+
+            <!-- BOTONES DE NAVEGACIÓN EN 4 MÓDULOS -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-950/90 p-1.5 rounded-xl md:rounded-2xl border border-slate-800">
+                <button onclick="switchModalTorneoTab('creador')" id="modalTabCreadorBtn" class="py-2 px-2 rounded-lg md:rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow cursor-pointer">
+                    <i class="fa-solid fa-pen-nib"></i> 1. Creador
+                </button>
+                <button onclick="switchModalTorneoTab('inscripcion')" id="modalTabInscripcionBtn" class="py-2 px-2 rounded-lg md:rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-users-line"></i> 2. Inscripción
+                </button>
+                <button onclick="switchModalTorneoTab('resultados')" id="modalTabResultadosBtn" class="py-2 px-2 rounded-lg md:rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-square-poll-vertical"></i> 3. Zonas
+                </button>
+                <button onclick="switchModalTorneoTab('llaves')" id="modalTabLlavesBtn" class="py-2 px-2 rounded-lg md:rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-sitemap"></i> 4. Llaves Domingo
+                </button>
+            </div>
+
+            <!-- PESTAÑA 1: CREADOR DE TORNEOS -->
+            <div id="modalContentCreador" class="space-y-4">
+                <form id="formCrearTorneo" onsubmit="submitCrearYArmarTorneo(event)" class="space-y-4">
+                    <input type="hidden" id="torneo_edit_id" value="">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre del Torneo</label>
+                            <input type="text" id="torneo_nombre" required placeholder="Ej. Torneo Apertura GMT" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Categorías (Separadas por coma)</label>
+                            <input type="text" id="torneo_modalidad" required placeholder="Ej. 3era Caballeros, 4ta Caballeros, 4ta Damas" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-amber-400 mb-1">Días de Juego</label>
+                            <select id="torneo_dias" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 font-bold cursor-pointer">
+                                <option value="Viernes y Sábado Zonas; Domingo Llaves" selected>Zonas: viernes/sábado · Llaves: domingo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-amber-400 mb-1">Horario General de Zonas</label>
+                            <select id="torneo_horarios" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 font-bold cursor-pointer">
+                                <option value="12:00 a 00:00 hs" selected>Mediodía a medianoche (12:00 a 00:00 hs)</option>
+                                <option value="18:00 a 23:30 hs">Tarde/Noche (18:00 a 23:30 hs)</option>
+                                <option value="14:00 a 22:00 hs">Tarde Completa (14:00 a 22:00 hs)</option>
+                                <option value="09:00 a 21:00 hs">Jornada Completa (09:00 a 21:00 hs)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-amber-400 mb-1">Canchas Disponibles</label>
+                            <select id="torneo_cant_canchas" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 font-bold cursor-pointer">
+                                <option value="1">1 Cancha</option>
+                                <option value="2" selected>2 Canchas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[11px] font-semibold text-slate-300">Flyer o Imagen del Torneo (Opcional)</label>
+                            <span class="text-[10px] text-slate-500">URL web o archivo JPG/PNG</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="torneo_flyer" oninput="actualizarPreviewFlyerTorneo(this.value)" placeholder="Pegar URL de imagen (https://...) o adjuntar archivo 👉" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                            <input type="file" id="inputFlyerArchivo" accept="image/png, image/jpeg, image/webp" class="hidden" onchange="manejarSubidaFlyerTorneo(event)">
+                            <button type="button" onclick="document.getElementById('inputFlyerArchivo').click()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer shadow flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Adjuntar Imagen / Flyer
+                            </button>
+                        </div>
+                        <!-- Vista previa de flyer -->
+                        <div id="previewFlyerContainer" class="hidden mt-2 relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950/80 p-2 max-w-sm">
+                            <img id="imgPreviewFlyer" src="" alt="Vista previa flyer" class="w-full h-40 object-cover rounded-xl border border-slate-800 shadow">
+                            <button type="button" onclick="quitarFlyerTorneo()" title="Eliminar flyer" class="absolute top-3 right-3 bg-red-600/90 hover:bg-red-500 text-white rounded-lg px-2.5 py-1 text-[11px] font-bold shadow flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i> Quitar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Torneo y Avanzar a Inscripciones
+                        </button>
+                        <button type="button" onclick="eliminarTorneoActualStaff()" id="btnEliminarTorneoStaff" class="hidden bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold px-4 py-3 rounded-xl text-xs transition cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i> Eliminar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- PESTAÑA 2: INSCRIPCIÓN, LOCALIDAD Y DISPONIBILIDAD (ZONAS) -->
+            <div id="modalContentInscripcion" class="space-y-4 hidden">
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3">
+                    <h4 class="text-xs font-bold text-sky-400 flex items-center justify-between">
+                        <span>Inscripción, Localidad y Disponibilidad de Parejas</span>
+                        <span id="contadorParejasBadge" class="text-[10px] bg-sky-500/10 text-sky-400 px-2 py-0.5 rounded border border-sky-500/30">0 parejas</span>
+                    </h4>
+                    <p class="text-[11px] text-slate-400">Cada partido dura 60 minutos. Al pulsar Actualizar en una pareja, sus días y horarios se guardan y el sorteo se recalcula automáticamente si aún no hay resultados ni llaves disputadas. También puedes dejar zonas en Auto o asignarlas manualmente.</p>
+                    <p id="avisoInscriptosLegados" class="hidden text-[11px] text-emerald-300 bg-emerald-950/40 border border-emerald-800 rounded-lg p-2">Este torneo conserva parejas inscriptas anteriormente. Al guardar, quedan guardadas en el formato actual y continúan inscriptas.</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <input type="text" id="inputNombreParejaStaff" placeholder="Nombre de Pareja / Jugadores" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                        <input type="text" id="inputLocalidadParejaStaff" placeholder="Localidad (Ej. Salto)" value="Salto" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                        <input type="tel" id="inputTelefonoParejaStaff" placeholder="Teléfono WhatsApp" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-300 mb-1">Categoría:</label>
+                            <select id="inputCategoriaParejaStaff" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer font-bold">
+                                <optgroup label="Caballeros">
+                                    <option value="1era Caballeros">1era Caballeros</option>
+                                    <option value="2da Caballeros">2da Caballeros</option>
+                                    <option value="3era Caballeros">3era Caballeros</option>
+                                    <option value="4ta Caballeros">4ta Caballeros</option>
+                                    <option value="5ta Caballeros">5ta Caballeros</option>
+                                    <option value="6ta Caballeros">6ta Caballeros</option>
+                                    <option value="7ma Caballeros" selected>7ma Caballeros</option>
+                                    <option value="Principiantes Caballeros">Principiantes Caballeros</option>
+                                </optgroup>
+                                <optgroup label="Damas">
+                                    <option value="3era Damas">3era Damas</option>
+                                    <option value="4ta Damas">4ta Damas</option>
+                                    <option value="5ta Damas">5ta Damas</option>
+                                    <option value="6ta Damas">6ta Damas</option>
+                                    <option value="7ma Damas">7ma Damas</option>
+                                    <option value="Principiantes Damas">Principiantes Damas</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-amber-400 mb-1">Días que Puede Jugar:</label>
+                            <select id="inputDiasParejaStaff" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-bold cursor-pointer">
+                                <option value="Viernes, Sábado y Domingo" selected>Viernes, Sábado y Domingo</option>
+                                <option value="Viernes y Sábado">Viernes y Sábado (Solo Zonas)</option>
+                                <option value="Sábado y Domingo">Sábado y Domingo</option>
+                                <option value="Solo Viernes">Solo Viernes</option>
+                                <option value="Solo Sábados">Solo Sábados</option>
+                                <option value="Solo Domingos">Solo Domingos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-300 mb-1">Franja Horaria (00:00 = medianoche):</label>
+                            <div class="flex gap-1">
+                                <input type="time" id="inputHoraDesdeStaff" value="18:00" class="w-1/2 bg-slate-900 border border-slate-800 rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-mono">
+                                <input type="time" id="inputHoraHastaStaff" value="23:00" class="w-1/2 bg-slate-900 border border-slate-800 rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-mono">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-300 mb-1">Zona manual (opcional):</label>
+                            <select id="inputZonaParejaStaff" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-bold cursor-pointer">
+                                <option value="">Automática por disponibilidad</option>
+                                <option value="A">Zona A</option><option value="B">Zona B</option>
+                                <option value="C">Zona C</option><option value="D">Zona D</option>
+                                <option value="E">Zona E</option><option value="F">Zona F</option>
+                                <option value="G">Zona G</option><option value="H">Zona H</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button type="button" onclick="agregarOActualizarParejaStaff()" id="btnGuardarParejaStaff" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded-xl text-xs transition cursor-pointer shadow">
+                            <i class="fa-solid fa-user-plus"></i> Inscribir Pareja
+                        </button>
+                        <button type="button" onclick="cancelarEdicionParejaStaff()" id="btnCancelarEdicionParejaStaff" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl text-xs transition cursor-pointer">
+                            Cancelar
+                        </button>
+                    </div>
+
+                    <div class="max-h-40 overflow-y-auto space-y-2 pr-1 pt-1" id="listaParejasStaffContainer">
+                        <p class="text-slate-500 text-xs text-center py-3 italic">Guarda o selecciona un torneo para ver sus parejas inscriptas.</p>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="button" onclick="ejecutarSorteoZonasAutomatico()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs transition shadow cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Proponer Zonas y Horarios (editable por Staff)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 3: RESULTADOS DE ZONAS POR CATEGORÍA -->
+            <div id="modalContentResultados" class="space-y-4 hidden">
+                <div class="bg-slate-950 p-2.5 md:p-3 rounded-xl md:rounded-2xl border border-amber-500/30 space-y-2">
+                    <h4 class="text-xs font-bold text-amber-400 flex flex-wrap items-center justify-between gap-2">
+                        <span><i class="fa-solid fa-pen-to-square"></i> Carga de Resultados de Partidos de Zonas (Viernes y Sábado)</span>
+                        <button type="button" onclick="ejecutarSorteoZonasAutomatico()" class="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-2 text-[10px] font-extrabold text-slate-950 shadow transition hover:bg-amber-400">
+                            <i class="fa-solid fa-rotate"></i> Recalcular zonas y horarios
+                        </button>
+                    </h4>
+                    <p class="text-[11px] text-slate-400">Filtra por viernes, sábado o partidos pendientes. Carga los dos sets; si quedan 1-1, anota el super tie-break a 11, por ejemplo: 6/4 3/6 STB 11/9. Después de actualizar disponibilidad, pulsa Recalcular zonas y horarios.</p>
+                    
+                    <div class="max-h-[78vh] min-h-40 overflow-y-auto overscroll-contain space-y-3 pr-1" id="staffResultadosPartidosContainer">
+                        <p class="text-slate-500 text-xs text-center py-6 italic">Realiza el sorteo de zonas primero en la pestaña 2.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 4: LLAVES Y CRUCES (DOMINGO) -->
+            <div id="modalContentLlaves" class="space-y-4 hidden">
+                <div class="bg-slate-950 p-4 rounded-2xl border border-sky-500/30 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-sky-400 flex items-center gap-2">
+                            <i class="fa-solid fa-sitemap"></i> Llaves Eliminatorias y Cruces del Domingo
+                        </h4>
+                        <div class="flex flex-wrap justify-end gap-2">
+                        <button type="button" onclick="descargarLlaveImprimible()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] transition shadow cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Imprimir / Guardar PDF
+                        </button>
+                        <button type="button" onclick="generarLlavesPlayoffDomingo()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] transition shadow cursor-pointer">
+                            <i class="fa-solid fa-rotate"></i> Generar / Actualizar
+                        </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Cuando estén cargados todos los resultados, pasan las 3 mejores de las zonas de 4 parejas y las 2 mejores del resto. El sistema propone los cruces del domingo; el Staff puede ajustar horario y cancha.</p>
+                    
+                    <div class="max-h-64 overflow-y-auto space-y-3 pr-1" id="staffLlavesDomingoContainer">
+                        <p class="text-slate-500 text-xs text-center py-6 italic">Las llaves se poblarán automáticamente según los resultados de zona.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES DE CIERRE Y EXPORTAR PDF -->
+            <div class="flex gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onclick="descargarPdfPorCategoria()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-5 py-3 rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer shadow">
+                    <i class="fa-solid fa-file-pdf"></i> Descargar Planilla PDF x Cat.
+                </button>
+                <button type="button" onclick="cerrarModalCrearTorneo()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl text-xs transition cursor-pointer">
+                    Cerrar Panel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VISTA PREVIA ORDENADA PARA DESCARGAR PDF POR CATEGORÍA ESTILO PLANILLA -->
+    <div id="modalPdfCategoria" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel pdf-export-box border border-sky-500/40 rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto">
+            <button onclick="cerrarModalPdfCategoria()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition no-print"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="text-center space-y-1.5 border-b border-slate-800 pb-4">
+                <div class="w-12 h-12 bg-sky-500/10 border border-sky-500/30 rounded-2xl flex items-center justify-center mx-auto text-sky-400 text-xl shadow-inner no-print">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <h3 id="pdfTituloTorneo" class="text-base sm:text-lg font-black text-white">Reporte de Torneo GMT Pro</h3>
+                <p id="pdfSubtituloCategoria" class="text-xs text-sky-400 font-bold uppercase tracking-wider">Categoría: Seleccionada</p>
+            </div>
+
+            <!-- FILTRO INTERNO DE CATEGORÍA PARA EL PDF -->
+            <div class="bg-slate-900 p-3 rounded-2xl border border-slate-800 flex items-center gap-3 no-print">
+                <label class="text-xs font-bold text-amber-400 shrink-0"><i class="fa-solid fa-filter"></i> Seleccionar Categoría a Exportar:</label>
+                <select id="selectCategoriaPdfModal" onchange="actualizarContenidoPdfModal(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer font-bold">
+                    <!-- Se llena dinámicamente -->
+                </select>
+            </div>
+
+            <!-- CUADRO ORDENADO DE ZONAS Y CRONOGRAMA ESTILO PLANILLA DE PÁDEL -->
+            <div class="space-y-6 pt-2">
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold text-amber-400 border-b border-slate-800 pb-1.5 flex items-center gap-1.5"><i class="fa-solid fa-users-rectangle"></i> Zonas de Fase de Grupos (Planilla Oficial)</h4>
+                    <div class="space-y-4" id="pdfZonasContainer">
+                        <!-- Zonas renderizadas tipo planilla -->
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-2">
+                    <h4 class="text-xs font-bold text-sky-400 border-b border-slate-800 pb-1.5 flex items-center gap-1.5"><i class="fa-solid fa-trophy"></i> Cronograma de Partidos y Playoff</h4>
+                    <div class="space-y-2" id="pdfCronogramaContainer">
+                        <!-- Cronograma renderizado ordenadamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN DEL MODAL -->
+            <div class="flex gap-3 pt-4 border-t border-slate-800 no-print">
+                <button onclick="ejecutarImpresionPdf()" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-download"></i> Guardar como PDF / Imprimir Planilla
+                </button>
+                <button onclick="cerrarModalPdfCategoria()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-5 py-3 rounded-xl text-xs transition cursor-pointer">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL DE VENTAS -->
+    <div id="modalHistorialVentas" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-4xl w-full p-6 sm:p-7 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto">
+            <button onclick="cerrarModalHistorialVentas()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center text-amber-400 text-xl shadow-inner">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Historial de Ventas del Buffet</h3>
+                    <p class="text-xs text-slate-400">Filtra las cuentas cobradas por rango de fechas, empleado y cliente.</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Fecha Desde</label>
+                    <input type="date" id="filtroFechaDesde" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Fecha Hasta</label>
+                    <input type="date" id="filtroFechaHasta" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Empleado / Operador</label>
+                    <select id="filtroEmpleado" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer">
+                        <option value="">Todos los empleados</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Cliente / Titular</label>
+                    <input type="text" id="filtroCliente" placeholder="Buscar por nombre..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center">
+                <button onclick="aplicarFiltrosHistorial()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-xs transition cursor-pointer shadow">
+                    <i class="fa-solid fa-filter"></i> Aplicar Filtros
+                </button>
+                <div class="text-xs text-slate-300 font-bold">
+                    Total Recaudado en Filtradas: <span id="totalRecaudadoHistorial" class="text-emerald-400 font-mono text-sm">$0</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="max-h-64 overflow-y-auto space-y-2 pr-1" id="listaHistorialVentasContainer">
+                    <p class="text-slate-500 text-xs text-center py-6 italic">Haz clic en "Aplicar Filtros" para ver el historial de ventas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WIDGET FLOTANTE ASISTENTE VIRTUAL DE IA -->
+    <div id="aiChatWidget" class="fixed bottom-5 right-5 z-50 flex flex-col items-end no-print">
+        <div id="aiChatBody" class="glass-panel border border-amber-500/30 rounded-3xl w-80 sm:w-96 shadow-2xl hidden flex-col overflow-hidden mb-3 transition-all">
+            <div class="bg-slate-950/90 border-b border-slate-800 p-3.5 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-sm shadow">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-white">GMT Asistente IA</h4>
+                        <p class="text-[10px] text-emerald-400 font-medium flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En línea</p>
+                    </div>
+                </div>
+                <button onclick="toggleChatWidget()" class="text-slate-400 hover:text-white w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="aiChatMessages" class="p-4 space-y-3 max-h-72 min-h-[220px] overflow-y-auto text-xs bg-slate-950/60">
+                <div class="flex justify-start">
+                    <div class="bg-slate-900 text-slate-200 text-xs px-3.5 py-2.5 rounded-2xl rounded-tl-sm border border-slate-800 shadow max-w-[85%] leading-relaxed">
+                        ¡Hola! Soy tu asistente virtual de GMT Pro (Grupo Miguel Tech). Puedo ayudarte con dudas sobre canchas, horarios, torneos o el complejo deportivo. ¿En qué te ayudo hoy?
+                    </div>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-950 border-t border-slate-800 flex items-center gap-2">
+                <input type="text" id="aiChatInput" onkeypress="if(event.key === 'Enter') enviarMensajeIA()" placeholder="Escribe tu consulta..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                <button onclick="enviarMensajeIA()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3.5 py-2.5 rounded-xl text-xs transition cursor-pointer shadow">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <button onclick="toggleChatWidget()" class="w-14 h-14 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xl shadow-2xl flex items-center justify-center transition hover:scale-105 cursor-pointer border-2 border-slate-950">
+            <i id="aiChatIcon" class="fa-solid fa-comments"></i>
+        </button>
+    </div>
+
+    <!-- MODAL INSCRIPCIÓN CLIENTE CON HORARIOS -->
+    <div id="modalInscripcionCliente" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-sky-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="cerrarModalInscripcionCliente()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-sky-500/10 border border-sky-500/30 rounded-2xl flex items-center justify-center mx-auto text-sky-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-trophy"></i></div>
+                <h3 class="text-base font-bold text-white">Inscripción a Torneo</h3>
+                <p id="inscripcionTorneoTituloModal" class="text-xs text-sky-400 font-semibold"></p>
+            </div>
+            <form id="formInscripcionCliente" onsubmit="confirmarInscripcionClienteConDisponibilidad(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre / Pareja</label>
+                    <input type="text" id="ins_cliente_nombre" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Localidad</label>
+                    <input type="text" id="ins_cliente_localidad" value="Salto" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Teléfono / WhatsApp</label>
+                    <input type="tel" id="ins_cliente_telefono" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Categoría (Damas / Caballeros)</label>
+                    <select id="ins_cliente_categoria" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer font-bold">
+                        <optgroup label="Caballeros">
+                            <option value="1era Caballeros">1era Caballeros</option>
+                            <option value="2da Caballeros">2da Caballeros</option>
+                            <option value="3era Caballeros">3era Caballeros</option>
+                            <option value="4ta Caballeros">4ta Caballeros</option>
+                            <option value="5ta Caballeros">5ta Caballeros</option>
+                            <option value="6ta Caballeros">6ta Caballeros</option>
+                            <option value="7ma Caballeros">7ma Caballeros</option>
+                            <option value="Principiantes Caballeros">Principiantes Caballeros</option>
+                        </optgroup>
+                        <optgroup label="Damas">
+                            <option value="3era Damas">3era Damas</option>
+                            <option value="4ta Damas">4ta Damas</option>
+                            <option value="5ta Damas">5ta Damas</option>
+                            <option value="6ta Damas">6ta Damas</option>
+                            <option value="7ma Damas">7ma Damas</option>
+                            <option value="Principiantes Damas">Principiantes Damas</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Días que Puede Jugar</label>
+                    <select id="ins_cliente_dias" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer font-bold">
+                        <option value="Viernes, Sábado y Domingo">Viernes, Sábado y Domingo</option>
+                        <option value="Viernes y Sábado">Viernes y Sábado</option>
+                        <option value="Viernes y Domingo">Viernes y Domingo</option>
+                        <option value="Sábado y Domingo">Sábado y Domingo</option>
+                        <option value="Solo Viernes">Solo Viernes</option>
+                        <option value="Solo Sábados">Solo Sábados</option>
+                        <option value="Solo Domingos">Solo Domingos</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-300 mb-1">Desde:</label>
+                        <input type="time" id="ins_hora_desde" value="18:00" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-300 mb-1">Hasta (00:00 = medianoche):</label>
+                        <input type="time" id="ins_hora_hasta" value="23:00" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500 font-mono">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow">Confirmar Inscripción</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR PRODUCTO A CUENTA / MESA -->
+    <div id="modalAgregarACuenta" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeModalAgregarACuenta()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto text-amber-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-cart-shopping"></i></div>
+                <h3 class="text-base font-bold text-white">Cargar a Cuenta / Mesa</h3>
+                <p id="infoProductoSeleccionadoModal" class="text-xs text-amber-400 font-semibold"></p>
+            </div>
+            <form id="formAgregarACuenta" onsubmit="submitAgregarProductoACuenta(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Seleccionar Cuenta / Mesa Abierta</label>
+                    <select id="selectCuentaDestino" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer">
+                        <option value="">Cargando cuentas abiertas...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Cantidad</label>
+                    <input type="number" id="cantidadProducto" value="1" min="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-mono">
+                </div>
+                <p id="accountProductMessage" role="status" class="hidden text-center text-xs"></p>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow">Confirmar y Cargar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVA CATEGORIA BUFFET -->
+    <div id="modalNuevaCategoria" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-sky-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeNewCategoryModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-sky-500/10 border border-sky-500/30 rounded-2xl flex items-center justify-center mx-auto text-sky-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-folder-plus"></i></div>
+                <h3 id="tituloModalCategoria" class="text-base font-bold text-white">Nueva Categoría de Buffet</h3>
+                <p class="text-xs text-slate-400">Organiza tus productos por sección.</p>
+            </div>
+            <form id="formNuevaCategoria" onsubmit="submitNewCategory(event)" class="space-y-3.5">
+                <input type="hidden" id="cat_edit_id" value="">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre de la Categoría</label>
+                    <input type="text" id="cat_nombre" required placeholder="Ej. Promociones" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <p id="categoryFormMessage" role="status" class="hidden text-center text-xs"></p>
+                <button type="submit" id="btnGuardarCategoria" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow">Guardar Categoría</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVO / EDITAR PRODUCTO BUFFET -->
+    <div id="modalNuevoProducto" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeNewProductModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto text-amber-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-box-open"></i></div>
+                <h3 id="tituloModalProducto" class="text-base font-bold text-white">Agregar Producto al Buffet</h3>
+                <p class="text-xs text-slate-400">Registra un nuevo artículo para la venta.</p>
+            </div>
+            <form id="formNuevoProducto" onsubmit="submitNewProduct(event)" class="space-y-3.5">
+                <input type="hidden" id="prod_edit_id" value="">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Categoría</label>
+                    <select id="prod_categoria" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer">
+                        <option value="Bebidas">Bebidas</option>
+                        <option value="Alimentos / Snacks">Alimentos / Snacks</option>
+                        <option value="Indumentaria / Accesorios">Indumentaria / Accesorios</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre del Producto</label>
+                    <input type="text" id="prod_nombre" required placeholder="Ej. Powerade 500ml" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Precio ($)</label>
+                    <input type="number" id="prod_precio" min="1" step="1" required placeholder="Ej. 2000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-mono">
+                </div>
+                <p id="productFormMessage" role="status" class="hidden text-center text-xs"></p>
+                <button type="submit" id="btnGuardarProducto" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow">Guardar Producto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL COBRAR CUENTA / MESA -->
+    <div id="modalCobrarCuenta" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-emerald-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeModalCobrar()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto text-emerald-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-cash-register"></i></div>
+                <h3 class="text-base font-bold text-white">Cobrar Cuenta</h3>
+                <p id="cobrarClienteInfo" class="text-xs text-emerald-400 font-semibold"></p>
+                <p id="cobrarTotalInfo" class="text-lg font-black text-white font-mono mt-1"></p>
+            </div>
+            <div class="space-y-3.5 pt-2">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Forma de Pago</label>
+                    <select id="selectFormaPago" onchange="onFormaPagoChange(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <option value="Efectivo">💵 Efectivo</option>
+                        <option value="Tarjeta de Débito/Crédito">💳 Tarjeta de Débito / Crédito</option>
+                        <option value="Transferencia Bancaria">📱 Transferencia (MP / Alias)</option>
+                        <option value="Cuenta Corriente">📒 Cuenta Corriente</option>
+                    </select>
+                </div>
+                <div id="seccionEfectivo" class="space-y-3 bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Paga con ($)</label>
+                        <input type="number" id="pagaConInput" oninput="calcularVuelto()" placeholder="Ej. 10000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono">
+                    </div>
+                    <div class="flex justify-between items-center text-xs pt-1">
+                        <span class="text-slate-400 font-medium">Vuelto exacto:</span>
+                        <span id="vueltoCalculado" class="font-mono font-bold text-emerald-400 text-sm">$0</span>
+                    </div>
+                </div>
+                <input type="hidden" id="cobrarCuentaId" value="">
+                <p id="accountPaymentMessage" role="status" class="hidden text-center text-xs"></p>
+                <button onclick="confirmarCobroCuenta()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow">Confirmar Cobro y Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN EMPLEADOS -->
+    <div id="modalAdminEmpleados" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-emerald-500/40 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto">
+            <button onclick="cerrarModalAdminEmpleados()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center text-emerald-400 text-xl shadow-inner">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Gestión de Personal & Permisos Staff</h3>
+                    <p class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-shield-halved mr-1"></i> El Administrador autoriza a los empleados con su cuenta de Google.</p>
+                </div>
+            </div>
+
+            <form id="formCrearEmpleado" onsubmit="guardarOActualizarEmpleado(event)" class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-3">
+                <input type="hidden" id="emp_edit_id" value="">
+                <h4 id="formEmpleadoTitulo" class="text-xs font-bold text-amber-400 uppercase tracking-wider">Agregar Nuevo Empleado</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre y Apellido</label>
+                        <input type="text" id="emp_nombre" required placeholder="Ej. Carlos Gómez" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">PIN de Acceso (4 dígitos)</label>
+                        <input type="password" id="emp_pin" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="••••" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono tracking-widest text-center focus:outline-none focus:border-emerald-500">
+                        <p class="mt-1 text-[10px] text-slate-500">Obligatorio al crear; opcional al editar si no quieres cambiarlo.</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Correo de Google (para ingresar al Staff)</label>
+                        <input type="email" id="emp_correo" required placeholder="carlos@gmt.com" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Teléfono / WhatsApp</label>
+                        <input type="tel" id="emp_telefono" required placeholder="2474470000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" id="btnGuardarEmpleado" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition cursor-pointer shadow">Guardar Empleado</button>
+                    <button type="button" id="btnCancelarEdicion" onclick="cancelarEdicionEmpleado()" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2.5 rounded-xl text-xs transition cursor-pointer">Cancelar</button>
+                </div>
+            </form>
+
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-300">Personal Registrado</h4>
+                <div class="max-h-48 overflow-y-auto space-y-2 pr-1" id="listaEmpleadosContainer">
+        <p class="text-slate-500 text-xs text-center py-4 italic">No hay empleados registrados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PADRÓN Y BASE DE DATOS DE JUGADORES -->
+    <div id="modalAdminJugadores" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-teal-500/40 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative space-y-5 max-h-[92vh] overflow-y-auto">
+            <button onclick="cerrarModalAdminJugadores()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center justify-between gap-3 flex-wrap pr-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-teal-500/10 border border-teal-500/30 rounded-2xl flex items-center justify-center text-teal-400 text-xl shadow-inner">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Base de Datos de Jugadores</h3>
+                        <p class="text-xs text-slate-400">Padrón de jugadores por categoría, contacto de WhatsApp y fichas.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="totalJugadoresBadge" class="bg-teal-500/10 text-teal-300 border border-teal-500/30 text-xs font-bold px-3 py-1 rounded-full">0 jugadores</span>
+                    <button type="button" id="btnSincronizarTorneosPadron" onclick="sincronizarTodosLosInscriptosDeTorneos()" title="Sincronizar inscriptos de torneos con el padrón" class="bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/40 text-[11px] font-bold px-2.5 py-1 rounded-xl transition cursor-pointer flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Sincronizar Torneos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BARRA DE ACCIÓN: BÚSQUEDA, FILTRO POR CATEGORÍA Y BOTÓN CARGAR -->
+            <div class="space-y-3">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="buscarJugadorPadron" oninput="filtrarPadronJugadores()" placeholder="Buscar por nombre, teléfono o ciudad..." class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+                    </div>
+                    <select id="filtroCategoriaPadron" onchange="filtrarPadronJugadores()" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500 font-bold cursor-pointer">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                    <button type="button" id="btnToggleFormJugadorStaff" onclick="mostrarFormularioNuevoJugadorStaff()" class="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition shadow flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-user-plus"></i> Cargar Jugador
+                    </button>
+                </div>
+
+                <!-- FORMULARIO DESPLEGABLE PARA AGREGAR O EDITAR JUGADOR -->
+                <div id="boxFormNuevoJugadorStaff" class="hidden bg-slate-950/90 border border-teal-500/30 rounded-2xl p-4 sm:p-5 space-y-3 shadow-inner">
+                    <div class="flex items-center justify-between">
+                        <h4 id="tituloFormJugadorStaff" class="text-xs font-bold text-amber-400 uppercase tracking-wider">Cargar Nuevo Jugador</h4>
+                        <button type="button" onclick="cancelarFormularioNuevoJugadorStaff()" class="text-slate-400 hover:text-white text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                    </div>
+                    <form id="formStaffNuevoJugador" onsubmit="guardarJugadorStaff(event)" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre Completo *</label>
+                                <input type="text" id="inputStaffJugadorNombre" required placeholder="Ej: Martín Palermo" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Teléfono / WhatsApp *</label>
+                                <input type="tel" id="inputStaffJugadorTelefono" required placeholder="Ej: 2474123456" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Categoría de Pádel *</label>
+                                <select id="inputStaffJugadorCategoria" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500 font-bold cursor-pointer">
+                                    <option value="" disabled selected>Seleccioná la categoría...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Ciudad / Localidad</label>
+                                <input type="text" id="inputStaffJugadorCiudad" value="Salto" placeholder="Ej: Salto, Pergamino..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico (Opcional)</label>
+                            <input type="email" id="inputStaffJugadorEmail" placeholder="jugador@gmail.com (opcional)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-500">
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="button" onclick="cancelarFormularioNuevoJugadorStaff()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-4 py-2 rounded-xl text-xs transition cursor-pointer">Cancelar</button>
+                            <button type="submit" id="btnSubmitFormJugadorStaff" class="bg-teal-600 hover:bg-teal-500 text-white font-bold px-5 py-2 rounded-xl text-xs transition cursor-pointer shadow flex items-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar Jugador
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- LISTADO DE JUGADORES EN EL PADRÓN -->
+            <div class="space-y-2">
+                <div class="max-h-72 overflow-y-auto space-y-2 pr-1" id="listaPadronJugadores">
+                    <p class="text-slate-500 text-xs text-center py-6 italic">Cargando padrón de jugadores…</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ADMIN CATEGORÍAS DE PÁDEL -->
+    <div id="modalAdminCategorias" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-indigo-500/40 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto">
+            <button onclick="cerrarModalAdminCategorias()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-indigo-500/10 border border-indigo-500/30 rounded-2xl flex items-center justify-center text-indigo-400 text-xl shadow-inner">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Categorías de Pádel</h3>
+                    <p class="text-xs text-slate-400">Agregá o eliminá las categorías disponibles para jugadores y torneos.</p>
+                </div>
+            </div>
+
+            <form id="formCrearCategoriaPadel" onsubmit="guardarNuevaCategoriaPadel(event)" class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-3">
+                <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">Agregar Nueva Categoría</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre de la Categoría</label>
+                        <input type="text" id="cat_padel_nombre" required placeholder="Ej. 8va Caballeros, Mixto A..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Tipo / Rama</label>
+                        <select id="cat_padel_tipo" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 cursor-pointer font-bold">
+                            <option value="Caballeros">Caballeros</option>
+                            <option value="Damas">Damas</option>
+                            <option value="Mixto">Mixto</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" id="btnGuardarCategoriaPadel" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs transition cursor-pointer shadow flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Agregar Categoría a Firestore
+                </button>
+            </form>
+
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold text-slate-300 flex items-center justify-between">
+                    <span>Categorías Activas</span>
+                    <span class="text-[10px] text-slate-500">Se actualizan automáticamente en toda la app</span>
+                </h4>
+                <div class="max-h-60 overflow-y-auto space-y-2 pr-1" id="listaCategoriasPadelAdmin">
+                    <p class="text-slate-500 text-xs text-center py-4 italic">Cargando categorías…</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACIÓN DEL CLUB Y ADMINISTRADORES -->
+    <div id="modalConfiguracionClub" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto">
+            <button onclick="cerrarModalConfiguracionClub()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center text-amber-400 text-xl shadow-inner">
+                    <i class="fa-solid fa-gears"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Configuración del Complejo & Administradores</h3>
+                    <p class="text-xs text-slate-400">Personalizá el nombre del club, canchas y administradores autorizados.</p>
+                </div>
+            </div>
+
+            <!-- Selector de Pestañas del Modal -->
+            <div class="flex gap-2 border-b border-slate-800 pb-2">
+                <button type="button" id="btnTabConfigGeneral" onclick="cambiarTabModalConfig('general')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow cursor-pointer transition">
+                    <i class="fa-solid fa-building mr-1"></i> Datos del Club
+                </button>
+                <button type="button" id="btnTabConfigAdmins" onclick="cambiarTabModalConfig('admins')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/60 cursor-pointer transition">
+                    <i class="fa-solid fa-user-shield mr-1"></i> Administradores
+                </button>
+            </div>
+
+            <!-- Pestaña 1: Datos Generales del Club -->
+            <div id="tabConfigGeneralView" class="space-y-4">
+                <form id="formConfigClub" onsubmit="guardarConfiguracionClub(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre Comercial del Club / Complejo</label>
+                            <input type="text" id="cfg_nombre_club" required placeholder="Ej. GMT Pro o Salto Pádel Club" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Subtítulo / Slogan</label>
+                            <input type="text" id="cfg_subtitulo_club" placeholder="Ej. Pádel • Reservas y Torneos" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Teléfono / WhatsApp de Contacto</label>
+                            <input type="tel" id="cfg_telefono_club" placeholder="Ej. 2474470000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Ciudad / Dirección</label>
+                            <input type="text" id="cfg_direccion_club" placeholder="Ej. Salto, Buenos Aires" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Canchas del Complejo (separadas por coma)</label>
+                            <input type="text" id="cfg_canchas_club" placeholder="Cancha 1, Cancha 2, Cancha Panorámica..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <p class="text-[10px] text-slate-500 mt-1">Escribí los nombres de las canchas separados por comas.</p>
+                        </div>
+                    </div>
+                    <button type="submit" id="btnGuardarConfigClub" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow-lg mt-2">
+                        Guardar Configuración del Club
+                    </button>
+                </form>
+            </div>
+
+            <!-- Pestaña 2: Administradores Autorizados -->
+            <div id="tabConfigAdminsView" class="hidden space-y-4">
+                <form id="formAgregarAdmin" onsubmit="agregarAdministradorClub(event)" class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-3">
+                    <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> Autorizar Nuevo Dueño / Administrador
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre o Apodo</label>
+                            <input type="text" id="nuevo_admin_nombre" placeholder="Ej. Juan Pérez (Dueño)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Correo de Google (Gmail)</label>
+                            <input type="email" id="nuevo_admin_correo" required placeholder="dueno@gmail.com" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                    <button type="submit" id="btnGuardarNuevoAdmin" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition cursor-pointer shadow flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-crown"></i> Autorizar Administrador en Firestore
+                    </button>
+                </form>
+
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold text-slate-300 flex items-center justify-between">
+                        <span>Administradores Activos</span>
+                        <span class="text-[10px] text-slate-500">Tienen control total sobre el club y personal</span>
+                    </h4>
+                    <div class="max-h-56 overflow-y-auto space-y-2 pr-1" id="listaAdminsContainer">
+                        <p class="text-slate-500 text-xs text-center py-4 italic">Cargando administradores…</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL APERTURA DE CAJA -->
+    <div id="pinAperturaCajaModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-emerald-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closePinAperturaModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto text-emerald-400 text-xl shadow-inner"><i class="fa-solid fa-lock-open"></i></div>
+                <h3 class="text-base font-bold text-white">Apertura de Caja Autorizada</h3>
+                <p class="text-xs text-slate-400">Seleccioná tu usuario e ingresá tu PIN.</p>
+            </div>
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Seleccionar Empleado</label>
+                    <select id="selectEmpleadoApertura" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <option value="">Cargando empleados...</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">PIN de 4 dígitos</label>
+                    <input type="password" id="pinAperturaInput" maxlength="4" placeholder="••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 text-center text-lg font-mono tracking-widest text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="validarAperturaConPin()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-2xl text-xs transition cursor-pointer shadow">Confirmar Apertura</button>
+                <p id="aperturaPinError" class="text-xs text-red-400 text-center font-medium hidden">PIN incorrecto para el empleado seleccionado.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CIERRE DE CAJA -->
+    <div id="pinCierreCajaModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closePinCierreModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto text-amber-400 text-xl shadow-inner"><i class="fa-solid fa-lock"></i></div>
+                <h3 class="text-base font-bold text-white">Cierre de Caja</h3>
+                <p class="text-xs text-slate-400">Ingrese su PIN para confirmar el cierre de turno.</p>
+            </div>
+            <div class="space-y-3.5">
+                <input type="password" id="pinCierreInput" maxlength="4" placeholder="••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 text-center text-lg font-mono tracking-widest text-white focus:outline-none focus:border-amber-500">
+                <button onclick="validarCierreConPin()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-2xl text-xs transition cursor-pointer shadow">Confirmar Cierre</button>
+                <p id="cierrePinError" class="text-xs text-red-400 text-center font-medium hidden">PIN incorrecto.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRO CLIENTE -->
+    <div id="modalRegistroCliente" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative space-y-4">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto text-amber-400 text-2xl mb-1 shadow-inner">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-white">Completá tu Perfil de Registro</h3>
+                <p class="text-xs text-slate-400">Verificamos tus datos obligatorios al ingresar.</p>
+            </div>
+            <form id="formRegistroCliente" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre y Apellido</label>
+                    <input type="text" id="reg_nombre" required placeholder="Ej. Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico (Google)</label>
+                    <input type="email" id="reg_correo" readonly class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Número de Teléfono / WhatsApp</label>
+                    <input type="tel" id="reg_telefono" required placeholder="Ej. 2474470000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Ciudad</label>
+                    <input type="text" id="reg_ciudad" required placeholder="Ej. Salto, Buenos Aires" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Categoría / Nivel</label>
+                    <select id="reg_categoria" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer font-bold">
+                        <option value="">Seleccionar Categoría...</option>
+                        <optgroup label="Caballeros">
+                            <option value="1era Caballeros">1era Caballeros</option>
+                            <option value="2da Caballeros">2da Caballeros</option>
+                            <option value="3era Caballeros">3era Caballeros</option>
+                            <option value="4ta Caballeros">4ta Caballeros</option>
+                            <option value="5ta Caballeros">5ta Caballeros</option>
+                        </optgroup>
+                        <optgroup label="Damas">
+                            <option value="3era Damas">3era Damas</option>
+                            <option value="4ta Damas">4ta Damas</option>
+                            <option value="5ta Damas">5ta Damas</option>
+                            <option value="6ta Damas">6ta Damas</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3.5 rounded-xl text-xs transition shadow-lg shadow-amber-500/20 cursor-pointer mt-2">Guardar y Continuar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ABRIR CUENTA / MESA -->
+    <div id="modalAbrirCuentaLocal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-emerald-500/40 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeModalAbrirCuenta()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto text-emerald-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-users-rectangle"></i></div>
+                <h3 class="text-base font-bold text-white">Abrir Cuenta / Mesa en Buffet</h3>
+                <p class="text-xs text-slate-400">Tus datos se cargan automáticamente.</p>
+            </div>
+            <form id="formAbrirCuenta" onsubmit="submitAbrirCuenta(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Cliente / Titular</label>
+                    <input type="text" id="cuentaCliente" required placeholder="Nombre y Apellido" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Teléfono / WhatsApp</label>
+                    <input type="tel" id="cuentaTelefono" required placeholder="Teléfono" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <p id="accountOpenMessage" role="status" class="hidden text-center text-xs"></p>
+                <button type="submit" id="btnAbrirCuenta" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow">Abrir Cuenta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Reserva de Turno -->
+    <div id="bookingModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <h3 class="text-base font-bold text-white">Reservar Turno</h3>
+                <p class="text-xs text-amber-400" id="modalSlotInfo">Tus datos se completan solos</p>
+            </div>
+            <form id="bookingForm" onsubmit="submitBooking(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre y Apellido</label>
+                    <input type="text" id="bookName" required placeholder="Ej. Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Teléfono / WhatsApp</label>
+                    <input type="tel" id="bookPhone" required placeholder="Ej. 2474470000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow-lg">Confirmar Reserva</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Acceso de staff mediante la cuenta de Google autorizada -->
+    <div id="internalLoginModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="closeInternalLoginModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto text-emerald-400 text-2xl mb-1 shadow-inner"><i class="fa-brands fa-google"></i></div>
+                <h3 class="text-base font-bold text-white">Acceso Panel Staff</h3>
+                <p class="text-xs text-slate-400">Iniciá sesión con la cuenta de Google autorizada para administrar el club.</p>
+            </div>
+            <div class="space-y-3.5">
+                <button onclick="validarPinAccesoStaff()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-2xl text-xs transition cursor-pointer shadow">Continuar con Google</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ficha / Perfil del Jugador -->
+    <div id="modalPerfilJugador" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel border border-amber-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+            <button onclick="cerrarModalPerfilJugador()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mx-auto text-amber-400 text-xl mb-1 shadow-inner"><i class="fa-solid fa-id-card"></i></div>
+                <h3 id="modalPerfilTitulo" class="text-base font-bold text-white">Ficha de Jugador GMT Pro</h3>
+                <p class="text-xs text-slate-400">Completá tus datos para que el sistema los use en tus reservas y torneos sin tener que tipear.</p>
+            </div>
+            <form id="formPerfilJugador" onsubmit="guardarPerfilJugador(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre completo</label>
+                    <input type="text" id="perfilNombre" required placeholder="Ej. Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Correo electrónico</label>
+                    <input type="email" id="perfilEmail" readonly class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-400 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Número Teléfono / WhatsApp</label>
+                    <input type="tel" id="perfilTelefono" required placeholder="Ej. 2474470000" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Ciudad / Localidad</label>
+                    <input type="text" id="perfilCiudad" required placeholder="Ej. Salto" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 mb-1.5">
+                    <div class="flex flex-wrap gap-1 text-[10px]">
+                        <button type="button" onclick="seleccionarCiudadRapida('Salto')" class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-500/50 cursor-pointer">Salto</button>
+                        <button type="button" onclick="seleccionarCiudadRapida('Pergamino')" class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-500/50 cursor-pointer">Pergamino</button>
+                        <button type="button" onclick="seleccionarCiudadRapida('Arrecifes')" class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-500/50 cursor-pointer">Arrecifes</button>
+                        <button type="button" onclick="seleccionarCiudadRapida('Rojas')" class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 hover:border-amber-500/50 cursor-pointer">Rojas</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Categoría</label>
+                    <select id="perfilCategoria" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 cursor-pointer font-bold">
+                        <option value="" disabled selected>Seleccioná tu categoría...</option>
+                        <optgroup label="Caballeros">
+                            <option value="1era Caballeros">1era Caballeros</option>
+                            <option value="2da Caballeros">2da Caballeros</option>
+                            <option value="3era Caballeros">3era Caballeros</option>
+                            <option value="4ta Caballeros">4ta Caballeros</option>
+                            <option value="5ta Caballeros">5ta Caballeros</option>
+                            <option value="6ta Caballeros">6ta Caballeros</option>
+                            <option value="7ma Caballeros">7ma Caballeros</option>
+                            <option value="Principiantes Caballeros">Principiantes Caballeros</option>
+                        </optgroup>
+                        <optgroup label="Damas">
+                            <option value="3era Damas">3era Damas</option>
+                            <option value="4ta Damas">4ta Damas</option>
+                            <option value="5ta Damas">5ta Damas</option>
+                            <option value="6ta Damas">6ta Damas</option>
+                            <option value="7ma Damas">7ma Damas</option>
+                            <option value="Principiantes Damas">Principiantes Damas</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <button type="submit" id="btnGuardarPerfil" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl text-xs transition cursor-pointer shadow-lg mt-2">Guardar Ficha de Jugador</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs y Lógica del Sistema -->
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
+

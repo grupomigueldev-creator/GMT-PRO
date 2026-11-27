@@ -19,6 +19,12 @@ MVP inicial de GMT Pro para pádel. Las reservas usan dos canchas y turnos de 90
 - `src/features/staff/panel.js`: acciones existentes del panel staff.
 - `server/index.js`: servidor de IA; la clave se lee desde `.env` y no se entrega al navegador.
 
+## Despliegue en Render
+
+Este proyecto se puede publicar como un Web Service independiente. Usá `npm ci && npm run build` como comando de compilación y `npm start` como comando de inicio. El servidor entrega los archivos compilados de `dist` y escucha en el puerto que Render proporciona mediante `PORT`.
+
+La variable `OPENAI_API_KEY` es opcional: sin ella, la app sigue ofreciendo el asistente interactivo conectado a Firebase; las respuestas de texto libre del servidor quedan desactivadas. No subas `.env` al repositorio. La carpeta `costada-sonada` pertenece a otro proyecto y se excluye de este despliegue.
+
 ## Ejecutar localmente
 
 Requiere Node.js 18 o posterior. Desde esta carpeta:

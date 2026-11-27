@@ -1,0 +1,40 @@
+body {
+            background-color: #070b14;
+            color: #f8fafc;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0b1329; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(17, 28, 48, 0.85) 0%, rgba(11, 19, 41, 0.9) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            header, footer, #aiChatWidget, .no-print, button, form {
+                display: none !important;
+            }
+            .glass-panel, .pdf-export-box {
+                background: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                color: #000000 !important;
+            }
+            .text-white, .text-slate-200, .text-slate-300, .text-slate-400 {
+                color: #000000 !important;
+            }
+            .text-amber-400, .text-sky-400, .text-emerald-400 {
+                color: #0369a1 !important;
+                font-weight: bold !important;
+            }
+            .bg-slate-900, .bg-slate-950, .bg-slate-900\/60 {
+                background-color: #f8fafc !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }

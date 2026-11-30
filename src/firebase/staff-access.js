@@ -154,6 +154,21 @@ onAuthStateChanged(auth, async (user) => {
   actualizarVisibilidadBotonesAdmin();
 });
 
+function mensajeErrorGoogle(error) {
+  const code = error?.code || "auth/unknown";
+  const mensajes = {
+    "auth/unauthorized-domain": "Firebase está rechazando el dominio de GMT-PRO. Agregá gmt-pro.onrender.com en Firebase Authentication > Configuración > Dominios autorizados.",
+    "auth/operation-not-allowed": "El inicio con Google está deshabilitado en Firebase Authentication para GMT-PRO.",
+    "auth/popup-blocked": "El navegador bloqueó la ventana de Google. Permití ventanas emergentes para gmt-pro.onrender.com e intentá nuevamente.",
+    "auth/popup-closed-by-user": "Se cerró la ventana de Google antes de terminar el ingreso.",
+    "auth/cancelled-popup-request": "Ya hay otra ventana de ingreso abierta. Cerrala e intentá nuevamente.",
+    "auth/network-request-failed": "No se pudo conectar con Firebase. Revisá la conexión a internet.",
+    "auth/invalid-api-key": "La configuración de Firebase de GMT-PRO no es válida."
+  };
+  const detalle = mensajes[code] || "Firebase no pudo completar el inicio de sesión. El código permite identificar el problema.";
+  return `${detalle}\n\nCódigo de diagnóstico: ${code}`;
+}
+
 // Iniciar sesión con Google para jugadores o staff
 window.iniciarSesionGoogleJugador = async () => {
   try {
@@ -162,7 +177,7 @@ window.iniciarSesionGoogleJugador = async () => {
   } catch (error) {
     if (error.code !== "auth/popup-closed-by-user") {
       console.error("Error al iniciar sesión con Google:", error);
-      alert("No se pudo iniciar sesión con Google. Revisá la conexión.");
+      alert(mensajeErrorGoogle(error));
     }
     return null;
   }
